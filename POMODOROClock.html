@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pomodoro Clock</title>
+<style>
+    body {
+        background: #111;
+        font-family: Arial, sans-serif;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+    .container {
+        width: 220px;
+        height: 460px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    .timer-display {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 2.5rem;
+        font-weight: bold;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .controls {
+        flex: 1;
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .time-setting {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    .time-setting button {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.5rem;
+        cursor: pointer;
+    }
+    .action-buttons {
+        display: flex;
+        justify-content: space-between;
+    }
+    .action-buttons button {
+        padding: 8px 12px;
+        border: none;
+        border-radius: 5px;
+        font-size: 1rem;
+        cursor: pointer;
+        color: white;
+    }
+    .start-btn {
+        background: green;
+    }
+    .reset-btn {
+        background: red;
+    }
+    button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div class="timer-display" id="timer-label">25:00</div>
+    <div class="controls">
+        <div class="time-setting">
+            <span>Session:</span>
+            <div>
+                <button id="session-decrement">-</button>
+                <span id="session-length">25</span>
+                <button id="session-increment">+</button>
+            </div>
+        </div>
+        <div class="time-setting">
+            <span>Break:</span>
+            <div>
+                <button id="break-decrement">-</button>
+                <span id="break-length">5</span>
+                <button id="break-increment">+</button>
+            </div>
+        </div>
+        <div class="action-buttons">
+            <button id="start-btn" class="start-btn">Start</button>
+            <button id="reset-btn" class="reset-btn">Reset</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let sessionLength = 25;
+    let breakLength = 5;
+    let isRunning = false;
+    let isSession = true;
+    let timeLeft = sessionLength * 60;
+    let timerInterval;
+
+    const timerLabel = document.getElementById('timer-label');
+    const sessionLengthEl = document.getElementById('session-length');
+    const breakLengthEl = document.getElementById('break-length');
+    const startBtn = document.getElementById('start-btn');
+    const resetBtn = document.getElementById('reset-btn');
+
+    const sessionDec = document.getElementById('session-decrement');
+    const sessionInc = document.getElementById('session-increment');
+    const breakDec = document.getElementById('break-decrement');
+    const breakInc = document.getElementById('break-increment');
+
+    function updateDisplay() {
+        let minutes = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+        let seconds = String(timeLeft % 60).padStart(2, '0');
+        timerLabel.textContent = `${minutes}:${seconds}`;
+    }
+
+    function updateLengths() {
+        sessionLengthEl.textContent = sessionLength;
+        breakLengthEl.textContent = breakLength;
+    }
+
+    function toggleButtons(disabled) {
+        sessionDec.disabled = disabled;
+        sessionInc.disabled = disabled;
+        breakDec.disabled = disabled;
+        breakInc.disabled = disabled;
+    }
+
+    function startTimer() {
+        isRunning = true;
+        toggleButtons(true);
+        startBtn.disabled = true;
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateDisplay();
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                isSession = !isSession;
+                timeLeft = (isSession ? sessionLength : breakLength) * 60;
+                startTimer();
+            }
+        }, 1000);
+    }
+
+    function resetTimer() {
+        clearInterval(timerInterval);
+        isRunning = false;
+        isSession = true;
+        sessionLength = 25;
+        breakLength = 5;
+        timeLeft = sessionLength * 60;
+        updateLengths();
+        updateDisplay();
+        toggleButtons(false);
+        startBtn.disabled = false;
+    }
+
+    sessionInc.addEventListener('click', () => {
+        sessionLength++;
+        timeLeft = sessionLength * 60;
+        updateLengths();
+        updateDisplay();
+    });
+
+    sessionDec.addEventListener('click', () => {
+        if (sessionLength > 0) {
+            sessionLength--;
+            timeLeft = sessionLength * 60;
+            updateLengths();
+            updateDisplay();
+        }
+    });
+
+    breakInc.addEventListener('click', () => {
+        breakLength++;
+        updateLengths();
+    });
+
+    breakDec.addEventListener('click', () => {
+        if (breakLength > 0) {
+            breakLength--;
+            updateLengths();
+        }
+    });
+
+    startBtn.addEventListe
